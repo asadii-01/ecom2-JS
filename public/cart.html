@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - ShopEase</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav-container">
+            <a href="/" class="logo">ShopEase</a>
+            <ul class="nav-menu">
+                <li><a href="/">Home</a></li>
+                <li><a href="/products">Products</a></li>
+                <li class="auth-links"><a href="/login">Login</a></li>
+                <li class="auth-links"><a href="/signup">Sign Up</a></li>
+                <li class="user-links hidden"><a href="/orders">My Orders</a></li>
+                <li class="admin-links hidden"><a href="/admin">Admin</a></li>
+                <li class="nav-links hidden">
+                    <span class="user-name">User</span>
+                    <button id="logout-btn" class="btn btn-danger" style="margin-left: 1rem;">Logout</button>
+                </li>
+            </ul>
+            <div class="cart-icon">
+                <a href="/cart" style="color: white; text-decoration: none;">🛒</a>
+                <span class="cart-count">0</span>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Alert Container -->
+    <div id="alert-container"></div>
+
+    <!-- Main Content -->
+    <main class="container">
+        <h1 class="text-center mb-3">Shopping Cart</h1>
+        
+        <div id="cart-container">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer style="background: #333; color: white; text-align: center; padding: 2rem; margin-top: 3rem;">
+        <p>&copy; 2024 ShopEase. All rights reserved.</p>
+    </footer>
+
+    <script src="/js/app.js"></script>
+    <script>
+        // Load cart
+        async function loadCart() {
+            try {
+                await app.loadCart();
+                displayCart();
+            } catch (error) {
+                console.error('Error loading cart:', error);
+                document.getElementById('cart-container').innerHTML = 
+                    '<p class="text-center">Error loading cart.</p>';
+            }
+        }
+
+        // Display cart
+        function displayCart() {
+            const container = document.getElementById('cart-container');
+            const cartItems = app.cartItems();
+            const cartTotal = app.cartTotal();
+            
+            if (cartItems.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center">
+                        <h3>Your cart is empty</h3>
+                        <p>Add some products to your cart to get started!</p>
+                        <a href="/products" class="btn btn-primary">Continue Shopping</a>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = `
+                <div class="cart-items">
+                    ${cartItems.map(item => `
+                        <div class="cart-item" data-product-id="${item.product_id}">
+                            <img src="${item.image_url}" alt="${item.name}">
+                            <div class="cart-item-info">
+                                <h3 class="cart-item-title">${item.name}</h3>
+                                <p class="cart-item-price">${app.formatPrice(item.price)}</p>
+                                <p>Stock: ${item.stock} available</p>
+                            </div>
+                            <div class="cart-item-actions">
+                                <div class="quantity-control">
+                                    <button class="quantity-btn" onclick="updateQuantity(${item.product_id}, ${item.quantity - 1})">-</button>
+                                    <input type="number" class="quantity-input" value="${item.quantity}" min="1" max="${item.stock}" 
+                                           onchange="updateQuantity(${item.product_id}, this.value)">
+                                    <button class="quantity-btn" onclick="updateQuantity(${item.product_id}, ${item.quantity + 1})">+</button>
+                                </div>
+                                <button class="btn btn-danger" onclick="removeItem(${item.product_id})">Remove</button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div class="cart-summary" style="background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-top: 2rem;">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3>Cart Total</h3>
+                        <h3>${app.formatPrice(cartTotal)}</h3>
+                    </div>
+                    <div class="flex gap-2">
+                        <a href="/products" class="btn">Continue Shopping</a>
+                        <button onclick="clearCart()" class="btn btn-danger">Clear Cart</button>
+                        <button onclick="checkout()" class="btn btn-primary">Proceed to Checkout</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Update quantity
+        async function updateQuantity(productId, newQuantity) {
+            const quantity = parseInt(newQuantity);
+            if (quantity < 1) return;
+            
+            const success = await app.updateCartItem(productId, quantity);
+            if (success) {
+                displayCart();
+            }
+        }
+
+        // Remove item
+        async function removeItem(productId) {
+            const success = await app.removeFromCart(productId);
+            if (success) {
+                displayCart();
+            }
+        }
+
+        // Clear cart
+        async function clearCart() {
+            if (confirm('Are you sure you want to clear your cart?')) {
+                try {
+                    const response = await fetch('/api/cart/clear', {
+                        method: 'DELETE'
+                    });
+                    
+                    if (response.ok) {
+                        await app.loadCart()
+                        displayCart();
+                        app.showAlert('Cart cleared successfully', 'success');
+                    }
+                } catch (error) {
+                    console.error('Clear cart error:', error);
+                    app.showAlert('Failed to clear cart', 'error');
+                }
+            }
+        }
+
+        // Checkout
+        async function checkout() {
+            const success = await app.createOrder();
+            if (success) {
+                // Order creation will redirect to orders page
+            }
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCart();
+        });
+    </script>
+</body>
+</html> 

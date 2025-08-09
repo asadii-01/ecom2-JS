@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopEase - Your Online Store</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav-container">
+            <a href="/" class="logo">ShopEase</a>
+            <ul class="nav-menu">
+                <li><a href="/">Home</a></li>
+                <li><a href="/products">Products</a></li>
+                <li class="auth-links"><a href="/login">Login</a></li>
+                <li class="auth-links"><a href="/signup">Sign Up</a></li>
+                <li class="user-links hidden"><a href="/orders">My Orders</a></li>
+                <li class="admin-links hidden"><a href="/admin">Admin</a></li>
+                <li class="nav-links hidden">
+                    <span class="user-name">User</span>
+                    <button id="logout-btn" class="btn btn-danger" style="margin-left: 1rem;">Logout</button>
+                </li>
+            </ul>
+            <div class="cart-icon">
+                <a href="/cart" style="color: white; text-decoration: none;">🛒</a>
+                <span class="cart-count">0</span>
+            </div>
+        </nav>
+    </header>
+    <!-- Alert Container -->
+    <div id="alert-container"></div>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Hero Section -->
+        <section class="hero">
+            <h1>Welcome to ShopEase</h1>
+            <p>Discover amazing products at unbeatable prices</p>
+            <a href="/products" class="btn btn-primary">Shop Now</a>
+        </section>
+
+        <!-- Featured Products -->
+        <section>
+            <h2 class="text-center mb-3">Featured Products</h2>
+            <div id="featured-products" class="products-grid">
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Categories -->
+        <section class="mt-3">
+            <h2 class="text-center mb-3">Shop by Category</h2>
+            <div class="products-grid" id="categories-grid">
+                <div class="product-card">
+                    <img src="https://via.placeholder.com/300x300?text=Electronics" alt="Electronics" class="product-image">
+                    <div class="product-info">
+                        <h3 class="product-title">Electronics</h3>
+                        <p class="product-description">Latest gadgets and tech devices</p>
+                        <a href="/products?category_id=1" class="btn btn-primary">Browse Electronics</a>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <img src="https://via.placeholder.com/300x300?text=Sports" alt="Sports" class="product-image">
+                    <div class="product-info">
+                        <h3 class="product-title">Sports & Fitness</h3>
+                        <p class="product-description">Equipment and gear for active lifestyle</p>
+                        <a href="/products?category_id=5" class="btn btn-primary">Browse Sports</a>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <img src="https://via.placeholder.com/300x300?text=Books" alt="Books" class="product-image">
+                    <div class="product-info">
+                        <h3 class="product-title">Books</h3>
+                        <p class="product-description">Best-selling books and literature</p>
+                        <a href="/products?category_id=3" class="btn btn-primary">Browse Books</a>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <img src="https://via.placeholder.com/300x300?text=Home" alt="Home" class="product-image">
+                    <div class="product-info">
+                        <h3 class="product-title">Home & Garden</h3>
+                        <p class="product-description">Everything for your home</p>
+                        <a href="/products?category_id=4" class="btn btn-primary">Browse Home</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer style="background: #333; color: white; text-align: center; padding: 2rem; margin-top: 3rem;">
+        <p>&copy; 2024 ShopEase. All rights reserved.</p>
+    </footer>
+
+    <script src="/js/app.js"></script>
+    <script>
+        // Load featured products
+        async function loadFeaturedProducts() {
+            try {
+                const products = await app.loadFeaturedProducts();
+                const container = document.getElementById('featured-products');
+                
+                if (products.length === 0) {
+                    container.innerHTML = '<p class="text-center">No featured products available.</p>';
+                    return;
+                }
+                
+                container.innerHTML = products.map(product => `
+                    <div class="product-card">
+                        <img src="${product.image_url}" alt="${product.name}" class="product-image">
+                        <div class="product-info">
+                            <h3 class="product-title">${product.name}</h3>
+                            <p class="product-price">${app.formatPrice(product.price)}</p>
+                            <p class="product-description">${product.description}</p>
+                            <div class="flex gap-2">
+                                <a href="/product/${product.id}" class="btn btn-primary">View Details</a>
+                                <button onclick="app.addToCart(${product.id}, 1)" class="btn">Add to Cart</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading featured products:', error);
+                document.getElementById('featured-products').innerHTML = 
+                    '<p class="text-center">Error loading featured products.</p>';
+            }
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFeaturedProducts();
+        });
+    </script>
+</body>
+</html> 
